@@ -43,10 +43,8 @@ public class MainActivity extends Activity {
         TextView guide = new TextView(this);
         guide.setTextSize(14);
         guide.setPadding(0, 40, 0, 0);
-        guide.setText("Bật xong, trên màn hình sẽ có 1 nút tròn nhỏ:\n"
-                + "⚪ TRẮNG = đang tự bỏ qua quảng cáo\n"
-                + "⚫ XÁM = đang tạm tắt\n\n"
-                + "Chạm vào nút để bật/tắt. Giữ và kéo để di chuyển nút.");
+        guide.setText("Bật xong, bấm nút Trợ năng (nút tròn có icon ⏩ trên màn hình) để bật/tắt nhanh.\n"
+                + "Mỗi lần bấm sẽ hiện thông báo ✅ ĐÃ BẬT hoặc ⛔ ĐÃ TẮT.");
 
         box.addView(title);
         box.addView(status);

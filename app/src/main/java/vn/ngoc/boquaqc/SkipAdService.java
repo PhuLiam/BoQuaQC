@@ -1,25 +1,20 @@
 package vn.ngoc.boquaqc;
 
+import android.accessibilityservice.AccessibilityButtonController;
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.GestureDescription;
-import android.annotation.SuppressLint;
 import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.graphics.Path;
-import android.graphics.PixelFormat;
 import android.graphics.Rect;
-import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.util.TypedValue;
-import android.view.Gravity;
-import android.view.MotionEvent;
-import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
-import android.widget.TextView;
+import android.widget.Toast;
 
 import java.text.Normalizer;
 import java.util.ArrayDeque;
@@ -29,23 +24,18 @@ import java.util.Locale;
 
 /**
  * Chạy nền: thấy nút "Bỏ qua"/"Skip" trên YouTube thì tự chạm vào.
- * Kèm 1 nút tròn nổi trên màn hình: XANH = đang bật, XÁM = đang tắt. Chạm để đổi, kéo để di chuyển.
+ * Bấm nút Trợ năng của hệ thống để bật/tắt nhanh.
  */
 public class SkipAdService extends AccessibilityService {
 
     static final String PREFS = "stats";
     static final String KEY_ON = "enabled";
 
-    private static final int GREEN = Color.rgb(22, 163, 74);
-    private static final int GREY = Color.rgb(107, 114, 128);
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private long lastClick = 0;
     private SharedPreferences prefs;
 
-    private WindowManager wm;
-    private TextView bubble;
-    private WindowManager.LayoutParams bubbleLp;
 
     // Quét liên tục mỗi 0,5 giây (nhẹ, chỉ đọc cây giao diện)
     private final Runnable poll = new Runnable() {
@@ -59,7 +49,7 @@ public class SkipAdService extends AccessibilityService {
     protected void onServiceConnected() {
         super.onServiceConnected();
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        showBubble();
+        registerA11yButton();
         handler.post(poll);
     }
 
@@ -156,73 +146,23 @@ public class SkipAdService extends AccessibilityService {
         return false;
     }
 
-    // ================= NÚT NỔI BẬT/TẮT =================
+    // ================= NÚT TRỢ NĂNG CỦA HỆ THỐNG =================
 
-    @SuppressLint("ClickableViewAccessibility")
-    private void showBubble() {
-        wm = (WindowManager) getSystemService(WINDOW_SERVICE);
-        bubble = new TextView(this);
-        bubble.setGravity(Gravity.CENTER);
-        bubble.setTextColor(Color.WHITE);
-        bubble.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        bubble.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-
-        int size = dp(48);
-        bubbleLp = new WindowManager.LayoutParams(size, size,
-                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                        | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-                PixelFormat.TRANSLUCENT);
-        bubbleLp.gravity = Gravity.TOP | Gravity.START;
-        bubbleLp.x = prefs.getInt("bx", 0);
-        bubbleLp.y = prefs.getInt("by", dp(300));
-
-        bubble.setOnTouchListener(new android.view.View.OnTouchListener() {
-            float sx, sy; int ox, oy; boolean moved;
-            @Override public boolean onTouch(android.view.View v, MotionEvent e) {
-                switch (e.getAction()) {
-                    case MotionEvent.ACTION_DOWN:
-                        sx = e.getRawX(); sy = e.getRawY();
-                        ox = bubbleLp.x; oy = bubbleLp.y; moved = false;
-                        return true;
-                    case MotionEvent.ACTION_MOVE:
-                        int dx = (int) (e.getRawX() - sx), dy = (int) (e.getRawY() - sy);
-                        if (Math.abs(dx) > dp(6) || Math.abs(dy) > dp(6)) moved = true;
-                        if (moved) {
-                            bubbleLp.x = ox + dx; bubbleLp.y = oy + dy;
-                            wm.updateViewLayout(bubble, bubbleLp);
-                        }
-                        return true;
-                    case MotionEvent.ACTION_UP:
-                        if (moved) {
-                            prefs.edit().putInt("bx", bubbleLp.x).putInt("by", bubbleLp.y).apply();
-                        } else {
-                            boolean on = prefs.getBoolean(KEY_ON, true);
-                            prefs.edit().putBoolean(KEY_ON, !on).apply();
-                            paintBubble();
-                        }
-                        return true;
-                }
-                return false;
-            }
-        });
-
-        paintBubble();
-        try { wm.addView(bubble, bubbleLp); } catch (Exception ignored) { }
-    }
-
-    private void paintBubble() {
-        if (bubble == null) return;
-        boolean on = prefs.getBoolean(KEY_ON, true);
-        GradientDrawable d = new GradientDrawable();
-        d.setShape(GradientDrawable.OVAL);
-        // BẬT = nền TRẮNG chữ đen; TẮT = nền XÁM chữ trắng, mờ
-        d.setColor(on ? Color.WHITE : GREY);
-        d.setStroke(dp(3), on ? Color.rgb(31, 41, 55) : Color.WHITE);
-        bubble.setBackground(d);
-        bubble.setTextColor(on ? Color.rgb(17, 24, 39) : Color.WHITE);
-        bubble.setText(on ? "BẬT" : "TẮT");
-        bubble.setAlpha(on ? 0.95f : 0.6f);
+    /** Bấm nút Trợ năng (nút tròn có icon app) để bật/tắt, kèm thông báo. */
+    private void registerA11yButton() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        getAccessibilityButtonController().registerAccessibilityButtonCallback(
+                new AccessibilityButtonController.AccessibilityButtonCallback() {
+                    @Override
+                    public void onClicked(AccessibilityButtonController controller) {
+                        boolean on = !prefs.getBoolean(KEY_ON, true);
+                        prefs.edit().putBoolean(KEY_ON, on).apply();
+                        Toast t = Toast.makeText(SkipAdService.this,
+                                on ? "✅ ĐÃ BẬT – tự bỏ qua quảng cáo" : "⛔ ĐÃ TẮT – không bỏ qua quảng cáo",
+                                Toast.LENGTH_SHORT);
+                        t.show();
+                    }
+                });
     }
 
     private int dp(int v) {
@@ -235,9 +175,6 @@ public class SkipAdService extends AccessibilityService {
     @Override
     public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
-        if (wm != null && bubble != null) {
-            try { wm.removeView(bubble); } catch (Exception ignored) { }
-        }
         super.onDestroy();
     }
 }
