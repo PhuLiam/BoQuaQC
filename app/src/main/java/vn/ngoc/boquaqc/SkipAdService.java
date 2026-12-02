@@ -61,6 +61,8 @@ public class SkipAdService extends AccessibilityService {
     }
 
     private void trySkip() {
+        // Người dùng tạm tắt trong app → không bấm gì
+        if (!getSharedPreferences("stats", MODE_PRIVATE).getBoolean("enabled", true)) return;
         if (SystemClock.uptimeMillis() - lastClick < 1500) return; // tránh bấm liên tục
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null) return;
