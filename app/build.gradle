@@ -1,0 +1,26 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'vn.ngoc.boquaqc'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'vn.ngoc.boquaqc'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        // Bản debug tự ký sẵn, cài thẳng lên điện thoại được
+        debug { minifyEnabled false }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

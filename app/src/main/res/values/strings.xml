@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bỏ Qua QC</string>
+    <string name="service_name">Bỏ Qua QC – tự bấm Bỏ qua trên YouTube</string>
+    <string name="service_desc">Khi YouTube hiện nút "Bỏ qua" quảng cáo, app tự bấm giúp bạn. App chỉ đọc màn hình của YouTube và YouTube Music, không thu thập hay gửi dữ liệu đi đâu.</string>
+</resources>
