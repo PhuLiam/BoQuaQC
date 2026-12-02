@@ -10,13 +10,28 @@ android {
         applicationId 'vn.ngoc.boquaqc'
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
+    }
+
+    // Khóa ký cố định: các bản sau cài đè lên bản trước được, không phải gỡ/cấp quyền lại
+    signingConfigs {
+        fixed {
+            storeFile file('boquaqc.jks')
+            storePassword 'boquaqc123'
+            keyAlias 'boquaqc'
+            keyPassword 'boquaqc123'
+        }
     }
 
     buildTypes {
-        // Bản debug tự ký sẵn, cài thẳng lên điện thoại được
-        debug { minifyEnabled false }
+        debug {
+            minifyEnabled false
+            // Chỉ dùng khóa cố định khi file boquaqc.jks có trong thư mục app/
+            if (file('boquaqc.jks').exists()) {
+                signingConfig signingConfigs.fixed
+            }
+        }
     }
 
     compileOptions {
