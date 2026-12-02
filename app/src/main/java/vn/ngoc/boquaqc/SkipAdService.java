@@ -216,9 +216,11 @@ public class SkipAdService extends AccessibilityService {
         boolean on = prefs.getBoolean(KEY_ON, true);
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.OVAL);
-        d.setColor(on ? GREEN : GREY);
-        d.setStroke(dp(3), Color.WHITE);
+        // BẬT = nền TRẮNG chữ đen; TẮT = nền XÁM chữ trắng, mờ
+        d.setColor(on ? Color.WHITE : GREY);
+        d.setStroke(dp(3), on ? Color.rgb(31, 41, 55) : Color.WHITE);
         bubble.setBackground(d);
+        bubble.setTextColor(on ? Color.rgb(17, 24, 39) : Color.WHITE);
         bubble.setText(on ? "BẬT" : "TẮT");
         bubble.setAlpha(on ? 0.95f : 0.6f);
     }

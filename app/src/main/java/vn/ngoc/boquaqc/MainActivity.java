@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
         guide.setTextSize(14);
         guide.setPadding(0, 40, 0, 0);
         guide.setText("Bật xong, trên màn hình sẽ có 1 nút tròn nhỏ:\n"
-                + "🟢 XANH = đang tự bỏ qua quảng cáo\n"
+                + "⚪ TRẮNG = đang tự bỏ qua quảng cáo\n"
                 + "⚫ XÁM = đang tạm tắt\n\n"
                 + "Chạm vào nút để bật/tắt. Giữ và kéo để di chuyển nút.");
 
